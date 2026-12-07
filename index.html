@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10251d">
+<title>Duty's Xmas Sambo Wheel 2.0</title>
+<style>
+:root{--pine:#10251d;--pine2:#183b2c;--pine3:#24513a;--red:#a92838;--red2:#d64b55;--gold:#f2cc70;--gold2:#ffe8a9;--cream:#fff5df;--ink:#1c3428;--muted:#c9d8cb;--line:#ffffff26;--shadow:0 16px 38px #0008}
+*{box-sizing:border-box}html{background:var(--pine)}body{margin:0;min-height:100svh;color:var(--cream);font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% -12%,#356e4d 0,transparent 52%),linear-gradient(145deg,#0b1c16,#173b2b 60%,#0b2118);overflow-x:hidden}
+button,input,select,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.app{width:min(100%,560px);min-height:100svh;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.top{text-align:center}.eyebrow{font-size:9px;letter-spacing:3px;color:var(--gold);font-weight:1000;text-transform:uppercase}.top h1{font-size:clamp(29px,8vw,40px);line-height:.98;letter-spacing:-1.5px;margin:5px 0;text-shadow:0 3px #07150f}.top h1 span{color:var(--gold)}.sub{font-size:11px;color:#d4e4d7;margin:5px 0}.garland{color:var(--gold);letter-spacing:8px;font-size:15px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.pill{border:1px solid #e8cf8a66;background:#0a2019a8;border-radius:99px;padding:6px 10px;font-size:10px;color:#f5e6bd}
+.wheel-wrap{width:min(78vw,350px);aspect-ratio:1;position:relative;margin:0 auto;filter:drop-shadow(0 11px 18px #0009);flex-shrink:0}
+canvas#wheel{width:100%;height:100%;display:block}
+.pointer{position:absolute;z-index:3;top:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:0;border-bottom:38px solid var(--gold);filter:drop-shadow(0 3px 3px #0008)}
+.pointer:after{content:"";position:absolute;left:-8px;top:7px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:19px solid #fff4c9}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:19%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#fff5d8,#d9aa4d 46%,#915a24 82%);border:5px solid #fff0bd;box-shadow:0 0 0 4px #812b35,0 5px 12px #0009;font-size:clamp(19px,6vw,27px)}
+.spinarea{display:grid;gap:7px}.spin{width:100%;min-height:53px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffe9ac,#e9b94e);color:#4a2119;box-shadow:0 5px 0 #946126,0 9px 18px #0005;font-size:18px;font-weight:1000;letter-spacing:.5px;text-shadow:0 1px #fff8}.spin:active{transform:translateY(3px);box-shadow:0 2px 0 #946126}.spin:disabled{opacity:.6;cursor:default}
+.status{text-align:center;color:#d4e4d7;font-size:11px;min-height:16px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:7px 5px;text-align:center}.stat b{display:block;color:var(--gold);font-size:17px}.stat span{font-size:9px;color:#d1dfd3}
+.panel{background:#0b211acc;border:1px solid var(--line);border-radius:15px;padding:11px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.panelhead h3{margin:0;font-size:12px;letter-spacing:.5px}.muted{color:#b9cbbd;font-size:10px}
+.row{display:flex;gap:7px;align-items:center}.row>*{min-width:0}.grow{flex:1}
+select,input,textarea{width:100%;border:1px solid #6c8b73;background:#fdf4df;color:#1b3325;border-radius:9px;padding:9px;font-size:12px;outline:none}
+select{padding:9px 28px 9px 9px}
+.smallbtn{border:1px solid #e8cf8a55;background:#ffffff10;color:#f9e9c5;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:800}
+.goldbtn{border:0;background:linear-gradient(#ffe8a7,#dfb44e);color:#3a2618;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:1000}
+.result{display:none;background:linear-gradient(145deg,#fff5df,#f0dfb9);color:var(--ink);border:2px solid #e8c66d;border-radius:17px;padding:13px;box-shadow:var(--shadow);text-align:center;animation:reveal .4s ease-out}
+.result.show{display:block}@keyframes reveal{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.result .cap{font-size:9px;letter-spacing:2px;color:#a52c39;font-weight:1000}.result h2{font-size:22px;line-height:1.12;margin:5px 0}.result .address{font-size:11px;color:#526455;margin-bottom:10px}.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.result-actions button{min-height:41px;border-radius:11px;border:0;font-size:12px;font-weight:900}.go{background:#a92838;color:white}.again{background:#1b4935;color:#fff4dc}.third{grid-column:1/-1;background:#e8d7b3;color:#4b3322}
+.subresult{font-size:10px;color:#536456;margin-top:8px}
+.hidden{display:none!important}
+.toolbar{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tool{border:1px solid var(--line);background:#ffffff0c;color:#f6e8c8;border-radius:11px;padding:9px 4px;font-size:10px;font-weight:800}.tool span{display:block;font-size:16px;margin-bottom:3px}
+.details{display:none}.details.open{display:block}
+textarea{height:125px;resize:vertical;font-size:11px;line-height:1.4}
+.venue-list{display:grid;gap:6px;max-height:230px;overflow:auto}.venue{display:flex;align-items:center;gap:6px;padding:7px;background:#ffffff0b;border:1px solid #ffffff15;border-radius:9px;font-size:10px}.venue .name{flex:1}.venue button{padding:5px 7px;font-size:9px;border-radius:7px}
+.history{display:grid;gap:5px;max-height:140px;overflow:auto}.historyitem{display:flex;justify-content:space-between;gap:8px;font-size:10px;padding:6px 0;border-bottom:1px solid #ffffff16}.historyitem span:last-child{color:var(--gold)}
+.ratinggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ratinggrid label{font-size:10px;color:#d8e4d9}.ratinggrid input{margin-top:4px}
+.leader{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff18;font-size:10px}.leader b{color:var(--gold)}
+.footer{text-align:center;color:#91ac98;font-size:9px;margin-top:auto;padding-top:4px}
+.toast{position:fixed;z-index:10;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);background:#fff1cf;color:#243b2c;padding:10px 14px;border-radius:12px;font-size:11px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;box-shadow:var(--shadow);width:max-content;max-width:90%}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-height:760px){.app{gap:7px;padding-top:8px}.wheel-wrap{width:min(67vw,295px)}.top h1{font-size:30px}.sub{margin:2px}.spin{min-height:47px}.panel{padding:9px}}
+@media(max-width:370px){.app{padding-left:10px;padding-right:10px}.wheel-wrap{width:min(74vw,275px)}.top h1{font-size:28px}.toolbar{gap:5px}.tool{font-size:9px}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main class="app">
+<header class="top">
+  <div class="eyebrow">🎄 The festive food lottery 🎄</div>
+  <h1>Duty's <span>Xmas</span><br>Sambo Wheel</h1>
+  <p class="sub">45 destinations · One Christmas mission</p>
+  <div class="garland">✦ ✧ ❄ ✧ ✦</div>
+</header>
+
+<div class="topbar">
+  <span class="pill" id="modePill">🎁 CLASSIC MODE</span>
+  <span class="pill" id="remainingPill">45 spots in play</span>
+</div>
+
+<section class="wheel-wrap" aria-label="Animated Christmas sambo wheel">
+  <div class="pointer"></div>
+  <canvas id="wheel" width="900" height="900"></canvas>
+  <div class="hub">🎅</div>
+</section>
+
+<div class="spinarea">
+  <button class="spin" id="spinBtn">🎁 SPIN THE WHEEL 🎁</button>
+  <p class="status" id="status" aria-live="polite">Ready when you are. May the best sambo win!</p>
+</div>
+
+<section class="result" id="result" aria-live="polite">
+  <div class="cap">✨ THE WHEEL HAS SPOKEN ✨</div>
+  <h2 id="winner">Your destination</h2>
+  <div class="address" id="winnerAddress"></div>
+  <div class="result-actions">
+    <button class="go" id="mapsBtn">📍 Check it out</button>
+    <button class="again" id="againBtn">↻ Spin again</button>
+    <button class="third" id="removeWinnerBtn">✓ Mark visited / remove from wheel</button>
+  </div>
+  <div class="subresult" id="resultNote"></div>
+</section>
+
+<section class="stats">
+  <div class="stat"><b id="spinCount">0</b><span>SPINS</span></div>
+  <div class="stat"><b id="visitedCount">0</b><span>VISITED</span></div>
+  <div class="stat"><b id="remainingCount">45</b><span>IN THE WHEEL</span></div>
+</section>
+
+<section class="panel">
+  <div class="panelhead"><h3>🎮 GAME MODE</h3><span class="muted">Choose your challenge</span></div>
+  <select id="mode">
+    <option value="classic">Classic – all active spots</option>
+    <option value="elimination">Elimination – remove each winner</option>
+    <option value="mystery">Mystery – hide names until reveal</option>
+    <option value="best3">Best of three – draw three finalists</option>
+    <option value="double">Double or nothing – risk your pick</option>
+  </select>
+</section>
+
+<div class="toolbar">
+  <button class="tool" data-panel="venues"><span>📋</span>Manage spots</button>
+  <button class="tool" data-panel="score"><span>🏆</span>Leaderboard</button>
+  <button class="tool" data-panel="history"><span>📜</span>History</button>
+</div>
+
+<section class="panel details" id="venuesPanel">
+  <div class="panelhead"><h3>📍 YOUR SAMBO SPOTS</h3><button class="smallbtn" id="resetBtn">Restore original list</button></div>
+  <div class="row" style="margin-bottom:8px"><input id="newSpot" class="grow" placeholder="Add a venue…"><button class="goldbtn" id="addSpot">+ Add</button></div>
+  <div class="venue-list" id="venueList"></div>
+  <details style="margin-top:9px">
+    <summary class="muted">Bulk edit list (one venue per line)</summary>
+    <textarea id="bulkList" style="margin-top:7px"></textarea>
+    <button class="goldbtn" id="saveBulk" style="margin-top:7px">Save full list</button>
+  </details>
+  <p class="muted">Your edits are saved on this device automatically.</p>
+</section>
+
+<section class="panel details" id="scorePanel">
+  <div class="panelhead"><h3>🏆 CHRISTMAS SAMBO CHAMPION</h3><span class="muted">Your ratings</span></div>
+  <div class="ratinggrid">
+    <label>Food quality /10<input id="foodRating" type="number" min="1" max="10" inputmode="numeric" placeholder="e.g. 9"></label>
+    <label>Value for money /10<input id="valueRating" type="number" min="1" max="10" inputmode="numeric" placeholder="e.g. 8"></label>
+    <label>Bread quality /10<input id="breadRating" type="number" min="1" max="10" inputmode="numeric" placeholder="e.g. 10"></label>
+    <label>Christmas spirit /10<input id="spiritRating" type="number" min="1" max="10" inputmode="numeric" placeholder="e.g. 9"></label>
+  </div>
+  <button class="goldbtn" id="saveRating" style="width:100%;margin-top:9px">Save rating for last winner</button>
+  <div class="panelhead" style="margin-top:14px"><h3>⭐ TOP RATED</h3></div>
+  <div id="leaderboard"><div class="muted">Rate a spot after visiting to start your leaderboard.</div></div>
+</section>
+
+<section class="panel details" id="historyPanel">
+  <div class="panelhead"><h3>📜 SPIN HISTORY</h3><button class="smallbtn" id="clearHistory">Clear history</button></div>
+  <div class="history" id="historyList"><div class="muted">Your winners will appear here.</div></div>
+</section>
+
+<div class="footer">A LITTLE CHRISTMAS CHAOS, ONE SAMBO AT A TIME · 🎅🎄</div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const DEFAULT=[
+"Tír Deli – Hatch Street / CHQ","Morso – Drury Street","The Pepperpot Café – Powerscourt Townhouse","Greenville Deli – multiple locations","Carved – Grand Canal Dock / Ballsbridge / Charlemont","Loverboy – Clontarf","Honest to Goodness – The Liberties","Goat's Gruff – Castleknock","The Garden House – Malahide","Slice – Stoneybatter","Junior's – Bath Avenue","Cora – Lucan","Dandelion – Howth","BaaBaa – Chapelizod","Pitt Bros – George's Street","BuJo – multiple locations","Chimac – Aungier Street","Mellon's – Ringsend","Around the Corner – Portobello","Alma – Portobello","Deano's – Walkinstown","East Road – East Wall","Little Geno's – Stephen's Green","La Papessa – Swords / Raheny","Cluck Chicken – Walkinstown","Coke Lane – multiple locations","Doom Pizza – Dame Street","Elle's – Kimmage","Poulet Bonne Femme – multiple locations","Sando Paradiso – The Liberties","The Storyteller – Dublin","Timbertrove Café – Rathfarnham","Couple of Mugs – Killester / Nephin Road","Happy Out – Dún Laoghaire / Bull Island / Donnybrook / Docklands","Avoca – Wicklow Street","Urbanity – Smithfield","The Saucy Cow – Temple Bar","Griolladh – multiple locations","Gourmet Food Parlour – multiple locations","Gerard's Deli – Leeson Street / Sir John Rogerson's Quay","The LAB – Clontarf","Urban Health – Ranelagh","Fairmental – Dublin","Honey Truffle – Dublin","FX Buckley – Dublin locations"
+];
+const KEY="dutysSamboWheelV2";
+let state=load(),rotation=0,spinning=false,selectedId=null,lastWinnerId=null,spinCount=state.spinCount||0,finalists=[];
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.spots))return s}catch(e){}return {spots:DEFAULT.map((name,i)=>({id:i+1,name,active:true,visited:false,address:""})),history:[],ratings:{},spinCount:0}}
+function save(){state.spinCount=spinCount;localStorage.setItem(KEY,JSON.stringify(state));updateStats();renderVenues();renderLeaderboard();renderHistory()}
+const $=id=>document.getElementById(id);
+const wheel=$("wheel"),ctx=wheel.getContext("2d"),TAU=Math.PI*2;
+const palette=["#b42d3c","#176044","#d4a743","#f2e5c7","#8e2634","#28734f","#e6bd62","#174a39"];
+const active=()=>state.spots.filter(s=>s.active&&!s.visited);
+const spotById=id=>state.spots.find(s=>s.id===id);
+function draw(){
+ const n=active().length,c=450,r=431;ctx.clearRect(0,0,900,900);
+ if(!n){ctx.beginPath();ctx.arc(c,c,r,0,TAU);ctx.fillStyle="#204632";ctx.fill();ctx.fillStyle="#fff1d2";ctx.font="bold 34px system-ui";ctx.textAlign="center";ctx.fillText("ALL SAMBOS",c,c-8);ctx.fillText("CONQUERED!",c,c+38);return}
+ const list=active(),slice=TAU/n;
+ list.forEach((s,i)=>{
+  const start=rotation+i*slice-Math.PI/2,end=start+slice;
+  ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();ctx.fillStyle=palette[i%palette.length];ctx.fill();ctx.strokeStyle="#fff0c8";ctx.lineWidth=3;ctx.stroke();
+  ctx.save();ctx.translate(c,c);ctx.rotate(start+slice/2);ctx.textAlign="right";ctx.textBaseline="middle";
+  const fs=Math.max(11,Math.min(20,280/n+4));ctx.font=`900 ${fs}px system-ui`;
+  ctx.fillStyle=palette[i%palette.length]==="#f2e5c7"||palette[i%palette.length]==="#e6bd62"?"#3b2b1d":"#fff8e9";
+  let label=s.name.split(/[–-]/)[0].trim();const max=n>35?15:n>25?19:n>15?24:31;if(label.length>max)label=label.slice(0,max-1)+"…";
+  ctx.shadowColor="#0005";ctx.shadowBlur=3;ctx.fillText(label,c-43,0);ctx.restore();
+ });
+ ctx.beginPath();ctx.arc(c,c,r,0,TAU);ctx.strokeStyle="#f5d98e";ctx.lineWidth=14;ctx.stroke();
+}
+function updateStats(){
+ $("spinCount").textContent=spinCount;$("visitedCount").textContent=state.spots.filter(s=>s.visited).length;
+ $("remainingCount").textContent=active().length;$("remainingPill").textContent=active().length+" spots in play";
+}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function beep(freq=650,duration=.06,type="sine",vol=.035){
+ try{const A=window.AudioContext||window.webkitAudioContext;if(!window.audioCtx)window.audioCtx=new A();const a=window.audioCtx,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;g.gain.value=vol;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.stop(a.currentTime+duration)}catch(e){}
+}
+function confetti(){
+ const cv=document.createElement("canvas");cv.style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8";document.body.appendChild(cv);
+ const c=cv.getContext("2d");cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;c.scale(devicePixelRatio,devicePixelRatio);
+ const bits=Array.from({length:115},()=>({x:innerWidth/2+(Math.random()-.5)*100,y:innerHeight*.38,vx:(Math.random()-.5)*9,vy:-Math.random()*9-2,g:.16,size:3+Math.random()*5,rot:Math.random()*6,color:["#f2cc70","#fff0d0","#b42d3c","#2d8b5a"][Math.floor(Math.random()*4)]}));
+ let frames=0;function tick(){c.clearRect(0,0,innerWidth,innerHeight);bits.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.vy+=b.g;b.rot+=.12;c.save();c.translate(b.x,b.y);c.rotate(b.rot);c.fillStyle=b.color;c.fillRect(-b.size/2,-b.size/2,b.size,b.size*1.7);c.restore()});if(++frames<100)requestAnimationFrame(tick);else cv.remove()}tick();
+}
+function spin(){
+ if(spinning)return;let list=active();if(list.length<1){toast("You've visited every spot! Restore the list for another round.");return}
+ spinning=true;$("spinBtn").disabled=true;$("result").classList.remove("show");
+ const mode=$("mode").value;$("modePill").textContent="🎁 "+mode.toUpperCase()+" MODE";
+ $("status").textContent=mode==="mystery"?"A mystery destination is being chosen…":"The Christmas sambo gods are deciding…";
+ const chosen=list[Math.floor(Math.random()*list.length)],n=list.length,slice=TAU/n;
+ const target=list.findIndex(s=>s.id===chosen.id),desired=((-(target+.5)*slice)%TAU+TAU)%TAU;
+ const current=((rotation%TAU)+TAU)%TAU,delta=(desired-current+TAU)%TAU;
+ const start=rotation,finish=rotation+TAU*(6+Math.floor(Math.random()*3))+delta,duration=5100+Math.random()*900,began=performance.now();
+ let lastTick=-1;
+ function frame(now){
+  const t=Math.min(1,(now-began)/duration),ease=1-Math.pow(1-t,5);rotation=start+(finish-start)*ease;draw();
+  const tick=Math.floor((rotation%(TAU))*n/TAU);if(tick!==lastTick&&t<.96){beep(360+Math.random()*160,.025,"square",.012);lastTick=tick}
+  if(t<1)requestAnimationFrame(frame);else{
+   rotation=((rotation%TAU)+TAU)%TAU;spinning=false;$("spinBtn").disabled=false;selectedId=chosen.id;lastWinnerId=chosen.id;spinCount++;
+   if(mode==="best3"){finalists.push(chosen.name);if(finalists.length<3){$("resultNote").textContent="Finalist "+finalists.length+" of 3. Spin again for the next finalist.";}}
+   reveal(chosen,mode);save();beep(880,.18,"sine",.07);setTimeout(()=>beep(1175,.25,"sine",.06),120);confetti();
+   if(navigator.vibrate)navigator.vibrate([90,45,140]);
+  }
+ }
+ requestAnimationFrame(frame);
+}
+function reveal(s,mode){
+ $("winner").textContent=mode==="mystery"?"🎄 "+s.name:s.name;
+ $("winnerAddress").textContent=s.address||"Search this venue in Google Maps";
+ $("resultNote").textContent=mode==="elimination"?"Winner can be removed from future spins.":mode==="best3"?(finalists.length===3?"Finalists: "+finalists.join(" · "):""):mode==="double"?"Feeling lucky? Spin again and risk this destination.":"Your Christmas sambo destination awaits.";
+ $("removeWinnerBtn").textContent=s.visited?"✓ Already marked visited":"✓ Mark visited / remove from wheel";
+ $("result").classList.add("show");$("status").textContent="That's the destination. Are you going?";
+}
+function mapWinner(){
+ const s=spotById(selectedId);if(!s)return;
+ const q=encodeURIComponent((s.address?s.name+" "+s.address:s.name+" Dublin Ireland"));
+ window.open("https://www.google.com/maps/search/?api=1&query="+q,"_blank","noopener");
+}
+$("spinBtn").addEventListener("click",spin);
+$("againBtn").addEventListener("click",()=>{if($("mode").value==="best3"&&finalists.length>=3){toast("Three finalists selected — reset mode to start again.");return}$("result").classList.remove("show");spin()});
+$("mapsBtn").addEventListener("click",mapWinner);
+$("removeWinnerBtn").addEventListener("click",()=>{
+ const s=spotById(selectedId);if(!s)return;s.active=false;s.visited=true;
+ if($("mode").value==="elimination")toast("Winner eliminated from the next spin!");
+ else toast("Marked as visited and removed from the wheel.");
+ draw();save();$("removeWinnerBtn").textContent="✓ Visited and removed";
+});
+$("mode").addEventListener("change",()=>{finalists=[];$("modePill").textContent="🎁 "+$("mode").selectedOptions[0].text.split(" – ")[0].toUpperCase();});
+document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>{
+ const id=b.dataset.panel+"Panel";$(id).classList.toggle("open");
+ if(id==="venuesPanel"){$("bulkList").value=state.spots.map(s=>s.name).join("\n")}
+}));
+function renderVenues(){
+ $("venueList").innerHTML="";
+ state.spots.forEach(s=>{
+  const d=document.createElement("div");d.className="venue";
+  const name=document.createElement("span");name.className="name";name.textContent=(s.visited?"✓ ":s.active?"":"⏸ ")+s.name;
+  const toggle=document.createElement("button");toggle.className="smallbtn";toggle.textContent=s.active?"Pause":"Restore";toggle.onclick=()=>{s.active=!s.active;if(s.active)s.visited=false;draw();save()};
+  const edit=document.createElement("button");edit.className="smallbtn";edit.textContent="Edit";edit.onclick=()=>{const v=prompt("Edit venue name:",s.name);if(v&&v.trim()){s.name=v.trim();draw();save()}};
+  const del=document.createElement("button");del.className="smallbtn";del.textContent="×";del.onclick=()=>{if(confirm("Delete "+s.name+"?")){state.spots=state.spots.filter(x=>x.id!==s.id);draw();save()}};
+  d.append(name,toggle,edit,del);$("venueList").append(d);
+ });
+}
+$("addSpot").addEventListener("click",()=>{const v=$("newSpot").value.trim();if(!v)return;state.spots.push({id:Date.now()+Math.random(),name:v,active:true,visited:false,address:""});$("newSpot").value="";draw();save();toast("Venue added!")});
+$("newSpot").addEventListener("keydown",e=>{if(e.key==="Enter")$("addSpot").click()});
+$("saveBulk").addEventListener("click",()=>{
+ const names=$("bulkList").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(names.length<2){toast("Keep at least two venues in the list.");return}
+ state.spots=names.map((name,i)=>({id:Date.now()+i,name,active:true,visited:false,address:""}));draw();save();toast("Full list updated!");
+});
+$("resetBtn").addEventListener("click",()=>{if(!confirm("Restore all 45 original venues? Your visited status and custom spots will be reset."))return;state.spots=DEFAULT.map((name,i)=>({id:i+1,name,active:true,visited:false,address:""}));draw();save();toast("Original list restored.")});
+function renderHistory(){
+ const h=$("historyList");h.innerHTML="";
+ if(!state.history.length){h.innerHTML='<div class="muted">Your winners will appear here.</div>';return}
+ state.history.slice().reverse().slice(0,30).forEach(x=>{const d=document.createElement("div");d.className="historyitem";const a=document.createElement("span");a.textContent=x.name;const b=document.createElement("span");b.textContent=x.time;d.append(a,b);h.append(d)});
+}
+function renderLeaderboard(){
+ const el=$("leaderboard");el.innerHTML="";
+ const entries=Object.entries(state.ratings||{}).map(([id,r])=>({name:spotById(Number(id))?.name||r.name,avg:r.scores.reduce((a,b)=>a+b,0)/r.scores.length, count:r.scores.length})).sort((a,b)=>b.avg-a.avg);
+ if(!entries.length){el.innerHTML='<div class="muted">Rate a spot after visiting to start your leaderboard.</div>';return}
+ entries.forEach((e,i)=>{const d=document.createElement("div");d.className="leader";const n=document.createElement("span");n.textContent=(i+1)+". "+e.name;const v=document.createElement("b");v.textContent=e.avg.toFixed(1)+"/10 · "+e.count+" rating"+(e.count>1?"s":"");d.append(n,v);el.append(d)});
+}
+$("saveRating").addEventListener("click",()=>{
+ const s=spotById(lastWinnerId);if(!s){toast("Spin the wheel first to choose a venue to rate.");return}
+ const vals=["foodRating","valueRating","breadRating","spiritRating"].map(id=>Number($(id).value));
+ if(vals.some(v=>!Number.isInteger(v)||v<1||v>10)){toast("Enter a score from 1 to 10 in all four fields.");return}
+ const r=state.ratings[s.id]||{name:s.name,scores:[]};r.name=s.name;r.scores.push(vals.reduce((a,b)=>a+b,0)/4);state.ratings[s.id]=r;save();toast("Rating saved for "+s.name+"!");
+ ["foodRating","valueRating","breadRating","spiritRating"].forEach(id=>$(id).value="");
+});
+$("clearHistory").addEventListener("click",()=>{if(confirm("Clear your spin history?")){state.history=[];save()}});
+const originalSave=save;
+save=function(){if(selectedId!==null){const s=spotById(selectedId);if(s){const last=state.history[state.history.length-1];if(!last||last.id!==s.id||last.spin!==spinCount)state.history.push({id:s.id,name:s.name,time:new Date().toLocaleString(),spin:spinCount})}}originalSave()};
+function snow(){
+ const cv=$("snow"),c=cv.getContext("2d");let flakes=[];
+ function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;c.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);flakes=Array.from({length:Math.min(65,Math.floor(innerWidth/6))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.2,v:.4+Math.random()*1.1,dr:(Math.random()-.5)*.45}))}
+ resize();addEventListener("resize",resize);
+ function tick(){c.clearRect(0,0,innerWidth,innerHeight);c.fillStyle="#fff9e8a8";flakes.forEach(f=>{c.beginPath();c.arc(f.x,f.y,f.r,0,TAU);c.fill();f.y+=f.v;f.x+=f.dr;if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}if(f.x<0)f.x=innerWidth;if(f.x>innerWidth)f.x=0});requestAnimationFrame(tick)}tick();
+}
+draw();updateStats();renderVenues();renderHistory();renderLeaderboard();snow();
+</script>
+</body></html>
